@@ -128,8 +128,17 @@ export async function countSamples(index,question,ai,language){
  const dm=question.match(/(?:\bDM|dry matter)\s*%?\s*(>=|<=|>|<)\s*(\d+(?:\.\d+)?)\s*%?/i);
  const starch=question.match(/starch\s*%?\s*(>=|<=|>|<)\s*(\d+(?:\.\d+)?)\s*%?/i);
  if(!dm||!starch||/\bor\b/i.test(question)||[dm,starch].some(m=>Number(m[2])>100))return 'Please specify both thresholds joined by AND, for example DM > 30% AND Starch > 30%. Starch uses the %DM column.';
- const found=await findReports(index,question+' [Scope clarification: count across the entire catalog when no sample type, farm, country, date or Lab ID restriction was requested. Preserve every explicit restriction. Numeric DM/starch conditions are applied after scope filtering.]',ai,language);
+ const scope=question.replace(dm[0],' ').replace(starch[0],' ').replace(/lab-report/gi,'lab report')
+  .replace(/not the CVAS Manual/gi,' ')
+  .replace(/Exclude missing values and duplicate reports\.?/gi,' ')
+  .replace(/If you cannot access the report database, state that clearly\.?/gi,' ')
+  .replace(/\/cvas|\b(?:how|many|lab|reports?|samples?|have|has|where|and|show|matching|ids?|values?|count|unique|search|the|stored|cvas|database|sample|names?|total|full|match|are|is|both|conditions|meet|all|please|me|of|with|dry matter|dm|starch)\b/gi,' ')
+  .replace(/[\s%.,?!:;()]+/g,'').trim();
+ const found=!scope?{reports:index.reports,clarification:''}:await findReports(index,question,ai,language);
  if(found.clarification)return found.clarification;
+ if(!index.reports.length)return 'The connected CVAS report index contains no reports. A matching-sample count cannot be calculated. Please check the report index connection.';
+ if(!found.reports.length)return `No reports matched the requested sample scope (catalog: ${index.reports.length} PDF versions). No DM/starch comparison was performed. Please check the sample/farm/date filter.`;
+
  const byId=new Map();let noId=0;
  for(const r of found.reports){if(!r.lab_id){noId++;continue;}const versions=byId.get(r.lab_id)||[];versions.push(r);byId.set(r.lab_id,versions);}
  const compare=(v,m)=>m[1]==='>'?v>+m[2]:m[1]==='>='?v>=+m[2]:m[1]==='<'?v<+m[2]:v<=+m[2];

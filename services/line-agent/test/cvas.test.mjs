@@ -69,11 +69,20 @@ test('threshold count bypasses manual and counts all unique IDs with strict boun
  for(const q of ['How many Lab report samples match DM>30% and starch>30%','Search the stored CVAS lab-report database, not the CVAS Manual. Count unique sample IDs where Dry Matter > 30% AND Starch > 30%.']){
   assert.equal(labCountRequest(q),true);const answer=await answerCvas(data,q,ai,'en');assert.match(answer,/Matching unique samples: 1/);assert.match(answer,/missing\/unrecognized values 1; conflicting versions 1/);assert.match(answer,/39170001/);assert.doesNotMatch(answer,/PDF p\./);
  }
- assert.equal(calls,2);assert.equal(labCountRequest('/manual how many samples DM starch'),false);
+ assert.equal(calls,0);assert.equal(labCountRequest('/manual how many samples DM starch'),false);
  const inclusive=await answerCvas(data,'count DM>=30 and starch>30',ai,'en');assert.match(inclusive,/Matching unique samples: 2/);
 });
 test('threshold count preserves requested scope and missing values are never zero',async()=>{
  const ai={call:async()=>({groups:[['UNKNOWN']],all:false,clarification:''})};
- assert.match(await answerCvas({schema_version:1,reports},'count UNKNOWN samples DM>30 and starch>30',ai,'en'),/Matching unique samples: 0/);
+ assert.match(await answerCvas({schema_version:1,reports},'count UNKNOWN samples DM>30 and starch>30',ai,'en'),/No reports matched the requested sample scope/);
  assert.match(await answerCvas(index,'count DM>30 OR starch>30',{},'en'),/Please specify/);
+});
+
+test('exact live question bypasses invented catalog filters and scans every report',async()=>{
+ const row=(a,b='')=>a.padEnd(68)+b;
+ const data={schema_version:1,reports:Array.from({length:66},(_,i)=>({sha256:i.toString(16).padStart(64,'0'),lab_id:String(39170000+i),filenames:['CS-'+i+'.pdf'],text:[row('SAMPLE INFORMATION','MINERALS'),row('Dry Matter 35'),row('Starch 32')].join('\n')}))};
+ const ai={call:async()=>{throw Error('unfiltered count must never call selection model');}};
+ const out=await answerCvas(data,'How many lab report samples have DM > 30% AND starch > 30%? Show matching Lab IDs and values.',ai,'en');
+ assert.match(out,/Matching unique samples: 66/);assert.match(out,/PDF versions: 66/);assert.match(out,/Showing 40 of 66/);
+ assert.match(await answerCvas({...data,reports:[]},'count DM>30 and starch>30',ai,'en'),/contains no reports/);
 });
