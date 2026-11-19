@@ -1,0 +1,17 @@
+import {readFile,mkdir} from 'node:fs/promises';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {PortalStore} from './store.mjs';
+import {googleAuth} from './google-auth.mjs';
+import {createPortalServer} from './server.mjs';
+const credentialPath=process.env.WM_GOOGLE_CREDENTIAL_FILE;
+if(!credentialPath)throw Error('Set WM_GOOGLE_CREDENTIAL_FILE to the downloaded JSON path. Do not paste its contents into commands.');
+const credential=JSON.parse(await readFile(credentialPath,'utf8')).web;
+const origin='http://localhost:4173';
+if(!credential?.redirect_uris?.includes(origin+'/api/auth/google/callback'))throw Error('Credential does not include the local portal callback');
+const dir=resolve(dirname(fileURLToPath(import.meta.url)),'.local');await mkdir(dir,{recursive:true});
+const store=new PortalStore(resolve(dir,'portal.sqlite'));
+const auth=googleAuth({clientId:credential.client_id,clientSecret:credential.client_secret,origin,store});
+const server=createPortalServer({store,origin,auth});
+server.listen(4173,'127.0.0.1',()=>console.log('Google login ready: http://localhost:4173 (customer data requires separate approval)'));
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>{store.close();process.exit(0)}));
