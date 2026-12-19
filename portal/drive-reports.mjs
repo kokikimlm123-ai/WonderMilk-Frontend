@@ -3,8 +3,19 @@ import {createHash} from 'node:crypto';
 export const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.readonly';
 const fileFields='id,name,mimeType,parents,trashed,version,md5Checksum,size,capabilities(canDownload)';
 const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]+$/.test(id);
+// Only the authenticated server can grant this additional report scope.
+export function reportScope(email,profile){
+ const code=profile.labCode;
+ if(email==='mahasein6@gmail.com' && ['client_a','client_b'].includes(profile.role) && /^[A-Z0-9]+$/.test(code) && code!=='GOV'){
+  return Object.freeze({code,government:true});
+ }
+ return code;
+}
+function baseCode(scope){return typeof scope==='string'?scope:scope?.code}
 export function matchesReport(file,code,folder){
- return (code==='*'||/^[A-Z0-9]+$/.test(code))&&file?.mimeType==='application/pdf'&&file.trashed===false&&file.parents?.includes(folder)&&typeof file.name==='string'&&(code==='*'||file.name.toUpperCase().split(/[-_\s]+/).includes(code));
+ const base=baseCode(code);
+ const gov=code?.government===true && /^\d{6}-TH-GOV-[^/]+\.pdf$/i.test(file?.name||'');
+ return (base==='*'||(typeof base==='string'&&/^[A-Z0-9]+$/.test(base)))&&file?.mimeType==='application/pdf'&&file.trashed===false&&file.parents?.includes(folder)&&typeof file.name==='string'&&(base==='*'||gov||file.name.toUpperCase().split(/[-_\s]+/).includes(base));
 }
 export class DriveReports{
  constructor(folder,{fetcher=fetch}={}){if(!validId(folder))throw Error('INVALID_FOLDER');this.folder=folder;this.fetcher=fetcher;this.tokens=new Map();}
@@ -31,7 +42,7 @@ export class DriveReports{
  }
  async json(path,sessionToken){return JSON.parse((await this.request(path,sessionToken)).toString('utf8'))}
  async list(sessionToken,code){
-  if(code!=='*'&&!/^[A-Z0-9]+$/.test(code))throw Error('CUSTOMER_CODE_NOT_ASSIGNED');
+  if(baseCode(code)!=='*'&&!/^[A-Z0-9]+$/.test(baseCode(code)))throw Error('CUSTOMER_CODE_NOT_ASSIGNED');
   const folder=await this.json('files/'+this.folder+'?fields=id,mimeType,trashed&supportsAllDrives=true',sessionToken);
   if(folder.mimeType!=='application/vnd.google-apps.folder'||folder.trashed)throw Error('REPORT_NOT_FOUND');
   const reports=[],seen=new Set(),pages=new Set();let pageToken='';
@@ -47,7 +58,7 @@ export class DriveReports{
    if(pageToken&&(pages.has(pageToken)||pages.size>=20))throw Error('DRIVE_RESULTS_INCOMPLETE');
    pages.add(pageToken);
   }while(pageToken);
-  return {code,retrievedAt:new Date().toISOString(),mode:'live',reports:reports.sort((a,b)=>a.title.localeCompare(b.title))};
+  return {code:baseCode(code),retrievedAt:new Date().toISOString(),mode:'live',reports:reports.sort((a,b)=>a.title.localeCompare(b.title))};
  }
  async pdf(sessionToken,code,id){
   if(!validId(id))throw Error('REPORT_NOT_FOUND');

@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {PortalStore} from './store.mjs';
 import {googleAuth} from './google-auth.mjs';
-import {DRIVE_SCOPE} from './drive-reports.mjs';
+import {DRIVE_SCOPE,reportScope} from './drive-reports.mjs';
 import {LiveFarms} from './live-farms.mjs';
 import {PortalReportSource,windowsVault} from './report-source.mjs';
 import {reportsForCode} from './lab-reports.mjs';
@@ -54,14 +54,15 @@ export function createFarm2Server(snapshot,{clientId,clientSecret,origin='http:/
     if(url.pathname==='/api/lab-reports'||pdfMatch){
      const code=profile.labCode;
      if(liveDrive){
+      const scope=reportScope(email,profile);
       if(pdfMatch){
-       const bytes=await liveDrive.pdf(sessionToken,code,pdfMatch[1]);
+       const bytes=await liveDrive.pdf(sessionToken,scope,pdfMatch[1]);
        if(!store.session(sessionToken))return send(401,{error:'SIGN_IN_REQUIRED'});
        store.audit(session.userId,'lab.pdf.view',pdfMatch[1]);
        res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':(url.searchParams.get('download')==='1'?'attachment':'inline')+'; filename="lab-report.pdf"','Content-Length':bytes.length});
        return res.end(bytes);
       }
-      const result=await liveDrive.list(sessionToken,code);
+      const result=await liveDrive.list(sessionToken,scope);
       if(!store.session(sessionToken))return send(401,{error:'SIGN_IN_REQUIRED'});
       store.audit(session.userId,'lab.catalog.view',code);
       return send(200,result);
