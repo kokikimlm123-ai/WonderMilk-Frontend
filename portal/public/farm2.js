@@ -116,7 +116,7 @@ function labSummary(reports){
   if(!samples.has(id))samples.set(id,{groups:new Set(),types:new Set()});
   const sample=samples.get(id),parts=title.split('-');
   if(/^\d{6}$/.test(parts[0])){
-   const group=parts[2]==='GOV'&&REPORT_COUNTRIES[parts[1]]==='Thailand'?'Thailand · Government':REPORT_COUNTRIES[parts[1]];
+   const group=parts[2]==='GOV'&&REPORT_COUNTRIES[parts[1]]==='Thailand'?'Government of Thailand':REPORT_COUNTRIES[parts[1]];
    if(group)sample.groups.add(group);
   }else if(id==='37177018'){
    // This legacy filename omits its country; the archived original is coded TH-WM.
@@ -125,7 +125,7 @@ function labSummary(reports){
   const type=reportType(title,id);
   if(type)sample.types.add(type);
  }
- const groups=Object.fromEntries(['Thailand','Thailand · Government',...[...new Set(Object.values(REPORT_COUNTRIES))].filter(name=>name!=='Thailand').sort(),'Unclassified'].map(name=>[name,0]));
+ const groups=Object.fromEntries(['Thailand','Government of Thailand','Malaysia','Indonesia',...[...new Set(Object.values(REPORT_COUNTRIES))].filter(name=>!['Thailand','Malaysia','Indonesia'].includes(name)).sort(),'Unclassified'].map(name=>[name,0]));
  const types=Object.fromEntries([...SAMPLE_TYPE_RULES.map(([name])=>name),'Needs review'].map(name=>[name,0]));
  for(const sample of samples.values()){
   sample.group=sample.groups.size===1?[...sample.groups][0]:'Unclassified';
