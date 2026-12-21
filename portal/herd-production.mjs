@@ -11,6 +11,9 @@ export function herdProductionRows(rows,farm){
   const vals=r.slice(2,6);
   if(r[7]==='Verified reading'&&vals.length===4&&vals.every(num)&&num(r[6])&&Math.abs(vals.reduce((a,b)=>a+b,0)-r[6])<0.005){
    rec.am=Number((r[2]+r[4]).toFixed(2));rec.pm=Number((r[3]+r[5]).toFixed(2));rec.total=r[6];rec.status='verified';
+  }else if(r[7]==='Confirmed farm total'&&vals.length===4&&vals.every(v=>v==null||v==='')&&num(r[6])){
+   // A directly supplied whole-farm daily total has no milking breakdown.
+   rec.total=r[6];rec.status='verified';
   }
   const prev=map.get(rec.date);
   if(!prev)map.set(rec.date,rec);
