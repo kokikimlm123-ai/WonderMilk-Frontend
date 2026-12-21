@@ -3,6 +3,7 @@ const portalDictionary={"th":{"Customer Portal":"พอร์ทัลลูก�
 for(const [language,entries] of Object.entries({"my":{"Avg. milk (kg/day)":"ပျမ်းမျှနို့ထွက်နှုန်း (kg/ရက်)","Days recorded":"မှတ်တမ်းရှိရက်","Verified daily milk records in the 30-day window {start} to {end}. Missing days are not counted.":"{start} မှ {end} အထိ ရက် ၃၀ အတွင်း အတည်ပြုထားသော နို့မှတ်တမ်းများ။ မှတ်တမ်းမရှိသောရက်များ မပါဝင်ပါ။","No verified cow-level milk records yet.":"နွားတစ်ကောင်ချင်းစီအတွက် အတည်ပြုထားသော နို့မှတ်တမ်း မရှိသေးပါ။","Milk data could not be loaded. Other farm records are unchanged.":"နို့မှတ်တမ်း ဖွင့်မရသေးပါ။ အခြားခြံမှတ်တမ်းများ မပြောင်းလဲပါ။"},"th":{"Avg. milk (kg/day)":"น้ำนมเฉลี่ย (กก./วัน)","Days recorded":"จำนวนวันที่บันทึก","Verified daily milk records in the 30-day window {start} to {end}. Missing days are not counted.":"ข้อมูลน้ำนมรายวันที่ตรวจสอบแล้วในช่วง 30 วัน {start} ถึง {end} ไม่นับวันที่ไม่มีบันทึก","No verified cow-level milk records yet.":"ยังไม่มีข้อมูลน้ำนมรายตัวที่ตรวจสอบแล้ว","Milk data could not be loaded. Other farm records are unchanged.":"ไม่สามารถโหลดข้อมูลน้ำนมได้ ข้อมูลฟาร์มอื่นไม่เปลี่ยนแปลง"},"id":{"Avg. milk (kg/day)":"Rata-rata susu (kg/hari)","Days recorded":"Hari tercatat","Verified daily milk records in the 30-day window {start} to {end}. Missing days are not counted.":"Catatan susu harian terverifikasi dalam periode 30 hari {start} hingga {end}. Hari tanpa catatan tidak dihitung.","No verified cow-level milk records yet.":"Belum ada catatan susu per sapi yang terverifikasi.","Milk data could not be loaded. Other farm records are unchanged.":"Data susu tidak dapat dimuat. Data peternakan lainnya tidak berubah."},"ms":{"Avg. milk (kg/day)":"Purata susu (kg/hari)","Days recorded":"Hari direkodkan","Verified daily milk records in the 30-day window {start} to {end}. Missing days are not counted.":"Rekod susu harian yang disahkan bagi tempoh 30 hari {start} hingga {end}. Hari tanpa rekod tidak dikira.","No verified cow-level milk records yet.":"Belum ada rekod susu setiap lembu yang disahkan.","Milk data could not be loaded. Other farm records are unchanged.":"Data susu tidak dapat dimuatkan. Rekod ladang lain tidak berubah."},"zh-Hans":{"Avg. milk (kg/day)":"平均产奶量（公斤/天）","Days recorded":"记录天数","Verified daily milk records in the 30-day window {start} to {end}. Missing days are not counted.":"{start} 至 {end} 的 30 天内已核实的每日产奶记录。未记录的日期不计入。","No verified cow-level milk records yet.":"暂无已核实的单牛产奶记录。","Milk data could not be loaded. Other farm records are unchanged.":"无法加载产奶数据。其他农场记录不受影响。"}}))Object.assign(portalDictionary[language],entries);
 for(const [locale,labels] of Object.entries({"my":["နောက်ဆုံး ၇ ရက် နို့ပျမ်းမျှ (kg/ရက်)","{start} မှ {end} အထိ အတည်ပြုထားတဲ့ နေ့စဉ်စုစုပေါင်းကို ပျမ်းမျှတွက်ထားပါတယ်။ မှတ်တမ်းမရှိတဲ့ရက်တွေ မပါဝင်ပါဘူး။"],"th":["น้ำนมเฉลี่ย 7 วันล่าสุด (กก./วัน)","คำนวณจากยอดรายวันที่ตรวจสอบแล้วตั้งแต่ {start} ถึง {end} ไม่นับวันที่ไม่มีบันทึก"],"id":["Rata-rata susu 7 hari terakhir (kg/hari)","Rata-rata dihitung dari total harian terverifikasi pada {start} hingga {end}. Hari tanpa catatan tidak dihitung."],"ms":["Purata susu 7 hari terakhir (kg/hari)","Purata berdasarkan jumlah harian yang disahkan dari {start} hingga {end}. Hari tanpa rekod tidak dikira."],"zh-Hans":["最近 7 天平均产奶量（公斤/天）","平均值根据 {start} 至 {end} 期间已核实的每日总量计算，未记录的日期不计入。"]})){portalDictionary[locale]["Last 7 days avg. milk (kg/day)"]=labels[0];portalDictionary[locale]["Average uses verified daily totals from {start} to {end}. Missing days are not counted."]=labels[1];}
 for(const [locale,labels] of Object.entries({"my":["နောက်ဆုံး တစ်ရက်စာ: {value} kg · {date}","{session} တစ်ချိန်စာသာ: {value} kg · {date}","၇ ရက်ပျမ်းမျှ မရှိရင် နောက်ဆုံး တစ်ရက်စာ သို့မဟုတ် တစ်ချိန်စာကို သီးသန့် ဖော်ပြထားပါတယ်။","အတည်ပြုထားတဲ့ တစ်ရက်စာ မရှိသေးပါဘူး။ ဖတ်လို့ရတဲ့ တစ်ချိန်စာတွေကိုသာ ပြထားပါတယ်။"],"th":["วันเต็มล่าสุด: {value} กก. · {date}","เฉพาะ {session}: {value} กก. · {date}","หากไม่มีค่าเฉลี่ยรายสัปดาห์ จะแสดงยอดเต็มวันล่าสุดหรือค่ารอบรีดนมเดียวพร้อมป้ายกำกับ","ยังไม่มียอดเต็มวันที่ตรวจสอบแล้ว แสดงเฉพาะรอบรีดนมที่อ่านได้"],"id":["Hari penuh terakhir: {value} kg · {date}","Hanya {session}: {value} kg · {date}","Jika rata-rata mingguan tidak tersedia, total hari penuh terakhir atau satu sesi pemerahan ditampilkan dengan label.","Belum ada total harian lengkap yang terverifikasi. Hanya sesi pemerahan yang terbaca ditampilkan."],"ms":["Hari penuh terakhir: {value} kg · {date}","{session} sahaja: {value} kg · {date}","Jika tiada purata mingguan, jumlah hari penuh terakhir atau satu sesi pemerahan dipaparkan dengan label.","Belum ada jumlah sehari penuh yang disahkan. Hanya sesi pemerahan yang boleh dibaca dipaparkan."],"zh-Hans":["最近完整日：{value} 公斤 · {date}","仅 {session}：{value} 公斤 · {date}","若无周平均值，将显示并标注最近的完整日总量或单次挤奶量。","暂无经核实的完整日总量，仅显示可读取的单次挤奶量。"]}))["Last full day: {value} kg · {date}","{session} only: {value} kg · {date}","If no weekly average is available, the latest full day or a single recorded milking is shown and labeled.","No verified full-day totals yet. Only readable individual milkings are shown."].forEach((key,i)=>{portalDictionary[locale][key]=labels[i]});
+for(const [locale,labels] of Object.entries({"my":["နို့ခြောက်နွား","နို့ခြောက်အဖြစ် မှတ်ထားသော နွားများ။ နွားမပျို မပါပါ။","VWP နွား","မွေးပြီး ၀–၄၄ ရက်အတွင်းရှိသော နွားများ။ နွားမပျို မပါပါ။"],"th":["โคแห้งนม","โคที่ระบุว่าแห้งนม ไม่รวมโคสาว","โคในระยะ VWP","โคหลังคลอด 0–44 วัน ไม่รวมโคสาว"],"id":["Sapi kering","Sapi berstatus kering; tidak termasuk dara.","Sapi VWP","Sapi 0–44 hari setelah beranak; tidak termasuk dara."],"ms":["Lembu kering","Lembu berstatus kering; tidak termasuk lembu dara.","Lembu VWP","Lembu 0–44 hari selepas beranak; tidak termasuk lembu dara."],"zh-Hans":["干奶牛","当前标记为干奶的牛，不含后备母牛。","VWP 奶牛","产犊后 0–44 天的牛，不含后备母牛。"]}))["Dry cows","Cows currently marked dry; excludes heifers.","VWP cows","Cows 0–44 days since calving; excludes heifers."].forEach((key,i)=>{portalDictionary[locale][key]=labels[i]});
 const portalLanguages=[['en','English'],['th','ไทย'],['id','Bahasa Indonesia'],['ms','Bahasa Melayu'],['my','မြန်မာ'],['zh-Hans','简体中文']];
 let portalLanguage='en';
 const requestedLanguage=new URLSearchParams(location.search).get('lang');
@@ -55,13 +56,46 @@ signin.onclick=()=>{location.href='/api/auth/google'};
 let sessionEnded=false;
 function requireSignIn(){sessionEnded=true;document.querySelector('#dashboard').hidden=true;document.querySelector('#dashboard-content').replaceChildren();document.querySelector('#account-type').textContent='';document.querySelector('#login').hidden=false;status.textContent=tr('Your session ended. Please sign in again to view your farm and lab data.');signin.hidden=false;}
 const element=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node};
-function farmSummary(records){
- const cows=records.filter(r=>/^(milking|dry) cow$/i.test(String(r.herd||'').trim()));
- const milking=cows.filter(r=>/^milking cow$/i.test(String(r.herd).trim()));
- const pregnant=cows.filter(r=>/^(?:\d+(?:\.\d+)?\s+(?:days?|months?)\s+)?pregnant$/i.test(String(r.reproductionStatus||'').trim())).length;
- const bred=cows.filter(r=>/^(?:\d+(?:\.\d+)?\s+days?\s+)?(?:bred|breded|breeded)$/i.test(String(r.reproductionStatus||'').trim())).length;
- const dims=milking.map(r=>String(r.sourceDIM??'').trim()).filter(v=>/^\d+(?:\.\d+)?$/.test(v)).map(Number).filter(Number.isFinite);
- return {total:cows.length,pregnant,bred,milking:milking.length,validDIM:dims.length,percent:cows.length?(pregnant/cows.length*100).toFixed(1)+'%':'—',average:dims.length?(dims.reduce((a,b)=>a+b,0)/dims.length).toFixed(1):'—'};
+function farmSummary(records,farm,asOf){
+ const stage=r=>{
+  const g=String(r.herd||'').trim();
+  if(/(?:^|\s-\s)milking cow$/i.test(g))return 'milking';
+  if(/(?:^|\s-\s)dry cow$/i.test(g))return 'dry';
+  if(/colostrum\s*\/\s*sick cow/i.test(g))return 'fresh-pen';
+  return '';
+ };
+ const byCow=new Map();
+ for(const r of records){
+  const id=String(r.cowId??'').trim(),s=stage(r);
+  if(!id||!s)continue;
+  const group=byCow.get(id)||[];group.push({r,s});byCow.set(id,group);
+ }
+ const pregnantStatus=r=>/^(?:\d+(?:\.\d+)?\s+(?:days?|months?)\s+)?pregnant$/i.test(String(r.reproductionStatus||'').trim());
+ const bredStatus=r=>/^(?:\d+(?:\.\d+)?\s+days?\s+)?(?:bred|breded|breeded)$/i.test(String(r.reproductionStatus||'').trim());
+ const cows=[...byCow.values()].filter(g=>g.every(x=>x.s==='milking')||g.every(x=>x.s==='dry'));
+ const milking=cows.filter(g=>g[0].s==='milking'), dry=cows.filter(g=>g[0].s==='dry').length;
+ const pregnant=cows.filter(g=>g.every(x=>pregnantStatus(x.r))).length;
+ const bred=cows.filter(g=>g.every(x=>bredStatus(x.r))).length;
+ const getDIM=r=>String(r.sourceDIM??'').trim();
+ const dims=milking.flatMap(g=>{const values=[...new Set(g.map(x=>getDIM(x.r)).filter(v=>/^\d+(?:\.\d+)?$/.test(v)).map(Number).filter(Number.isFinite))];return values.length===1?values:[]});
+ const validDate=(y,m,d)=>{const stamp=Date.UTC(y,m-1,d),test=new Date(stamp);return test.getUTCFullYear()===y&&test.getUTCMonth()+1===m&&test.getUTCDate()===d?stamp:null};
+ const parseCalving=v=>{
+  const s=String(v??'').trim();
+  const iso=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/);
+  if(iso)return validDate(...iso.slice(1).map(Number));
+  const slash=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);if(!slash)return null;
+  let [a,b,y]=slash.slice(1).map(Number);if(y<100)y+=2000;
+  return farm==='Ryokusan'?validDate(y,b,a):validDate(y,a,b);
+ };
+ const check=new Date(asOf??Date.now());const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(Number.isFinite(+check)?check:Date.now()).map(p=>[p.type,p.value]));
+ const today=Date.UTC(+parts.year,+parts.month-1,+parts.day);
+ let vwp=0,validCalving=0;
+ for(const g of byCow.values()){
+  const dates=[...new Set(g.map(x=>parseCalving(x.r.calvingDate)).filter(d=>d!==null&&d<=today))];
+  if(!dates.length)continue;
+  validCalving++;const days=(today-Math.max(...dates))/86400000;if(days<45)vwp++;
+ }
+ return {total:cows.length,pregnant,bred,dry,milking:milking.length,validDIM:dims.length,vwp,validCalving,percent:cows.length?(pregnant/cows.length*100).toFixed(1)+'%':'—',average:dims.length?(dims.reduce((a,b)=>a+b,0)/dims.length).toFixed(1):'—'};
 }
 async function loadFarms(profile){
  const section=element('section');section.className='card farm-panel';section.id='farm-data';
@@ -91,9 +125,9 @@ async function loadFarms(profile){
   }
   updateMilk();
   function scheduleFarm(){clearTimeout(farmTimer);if(!farmStopped&&!sessionEnded)farmTimer=setTimeout(()=>{if(document.hidden)scheduleFarm();else update(false)},60000)}
-  function drawSummary(){
-   const stats=farmSummary(records);summary.replaceChildren();summary.hidden=false;
-   const cards=[[tr('Pregnant cows'),stats.percent,tr("{n} of {total} milking + dry cows; excludes heifers",{n:stats.pregnant,total:stats.total})],[tr('Average days in milk'),tr("{n} days",{n:stats.average}),tr("Based on {n} of {total} milking cows with valid DIM",{n:stats.validDIM,total:stats.milking})],[tr('Total bred cows'),String(stats.bred),tr('Current Bred status; excludes pregnant cows and heifers')]];
+  function drawSummary(data){
+   const stats=farmSummary(records,data.farm,data.retrievedAt);summary.replaceChildren();summary.hidden=false;
+   const cards=[[tr('Pregnant cows'),stats.total?String(stats.pregnant):'—',stats.percent+' · '+tr("{n} of {total} milking + dry cows; excludes heifers",{n:stats.pregnant,total:stats.total})],[tr('Dry cows'),stats.total?String(stats.dry):'—',tr('Cows currently marked dry; excludes heifers.')],[tr('VWP cows'),stats.validCalving?String(stats.vwp):'—',tr('Cows 0–44 days since calving; excludes heifers.')],[tr('Average days in milk'),tr("{n} days",{n:stats.average}),tr("Based on {n} of {total} milking cows with valid DIM",{n:stats.validDIM,total:stats.milking})],[tr('Total bred cows'),String(stats.bred),tr('Current Bred status; excludes pregnant cows and heifers')]];
    for(const [label,value,detail] of cards){const card=element('div');card.className='farm-metric';card.append(element('span',label),element('strong',value),element('small',detail));summary.append(card)}
   }
   const formatMilk=v=>new Intl.NumberFormat(portalLanguage,{maximumFractionDigits:2}).format(v);
@@ -109,7 +143,7 @@ async function loadFarms(profile){
   async function update(resetSearch=true){clearTimeout(farmTimer);const version=++requestVersion;const selectedFarm=select.value;refreshFarm.disabled=true;summary.hidden=true;summary.replaceChildren();records=[];milk=null;updateMilk();if(resetSearch)search.value='';body.replaceChildren();count.textContent='';search.disabled=true;source.textContent=tr('Loading farm records…');download.hidden=true;
    try{const result=await fetch('/api/farm-data?farm='+encodeURIComponent(selectedFarm),{cache:'no-store'});if(result.status===401){requireSignIn();return;}if(!result.ok){const failure=await result.json();throw Error(failure.error)}const data=await result.json();if(version!==requestVersion)return;
     records=data.records;milk=data.milk??null;updateMilk();source.textContent=data.farm+' · '+(data.mode==='live-sheets'?tr('Live Google Sheets'):data.mode==='live-excel'?tr('Live Excel on Drive'):tr('Saved snapshot'))+' · '+tr("Last checked {date}",{date:portalDate(data.retrievedAt)})+(data.mode?' · '+tr("Checks every minute while this page is visible."):'')+(data.sourceUpdatedAt?' '+tr("Source file updated {date}.",{date:portalDate(data.sourceUpdatedAt)}):'')+(data.notes?' '+data.notes:'');
-    download.href='/api/farm-data.csv?farm='+encodeURIComponent(select.value);download.hidden=false;search.disabled=false;drawSummary();draw();
+    download.href='/api/farm-data.csv?farm='+encodeURIComponent(select.value);download.hidden=false;search.disabled=false;drawSummary(data);draw();
    }catch(error){if(version===requestVersion){records=[];body.replaceChildren();count.textContent='';download.hidden=true;const messages={FARM_LAYOUT_CHANGED:tr('The source columns changed. Please contact management.'),FARM_SHEETS_ACCESS_REQUIRED:tr('Google Sheets access is unavailable. Please contact management.'),REPORT_SOURCE_REQUIRED:tr('Management needs to connect the data source.'),REPORT_SOURCE_RECONNECT_REQUIRED:tr('Management needs to reconnect the data source.')};source.textContent=messages[error.message]||tr('Unable to refresh this farm. No old data is shown. Please try Refresh farm data.')}}finally{if(version===requestVersion){refreshFarm.disabled=false;scheduleFarm()}}
   }
   search.oninput=draw;select.onchange=()=>update(true);refreshFarm.onclick=()=>update(false);window.addEventListener('pagehide',()=>{farmStopped=true;clearTimeout(farmTimer)},{once:true});await update();
