@@ -69,31 +69,59 @@ async function loadFarms(profile){
   if(!sessionEnded&&profile.canViewFarms)await loadFarms(profile);
  }catch{status.textContent='Account access is unavailable. Please contact management.'}
 })();
+const SAMPLE_TYPE_RULES=[
+ ['Corn Silage + Brewers Grain Mix',t=>/\b(?:CS|CORN SILAGE)\s*\d+(?:\.\d+)?\s*%?(?:\s|[+&])*\s*(?:CBG|BREW(?:S|ERS)?(?:\s+GRAINS?)?)\s*\d/.test(t)||(/\b(?:CS|CORN SILAGE)\b/.test(t)&&/\b(?:CBG|BREWERS?\s+GRAINS?)\b/.test(t)&&/\bMIX\b/.test(t))],
+ ['Corn Gluten Feed',t=>/\b(?:CGF|CORN GLUTEN FEED)\b/.test(t)],
+ ['Corn Gluten Meal',t=>/\b(?:CGM|CORN GLUTEN MEAL)\b/.test(t)],
+ ['Pangola Hay',t=>/\b(?:PGH|PANGOLA[R]?\s+HAY)\b/.test(t)],
+ ['Wheaten Hay',t=>/\b(?:WHT|WHEAT(?:EN)?\s+HAY)\b/.test(t)],
+ ['Wheat Bran Pellets',t=>/\b(?:WBP|WHEAT\s+BRAN[D]?\s+PELLETS?)\b/.test(t)],
+ ['Wheat Pollard',t=>/\b(?:WPL|WHEAT\s+(?:BRAN[D]?\s+)?POLLARD)\b/.test(t)],
+ ['Alfalfa Hay',t=>/\b(?:ALFH|ALFALFA\s+HAY)\b/.test(t)],
+ ['Straw',t=>/\b(?:STW|STRAW)\b/.test(t)],
+ ['Corn Flour',t=>/\b(?:CNFL|CORN FLOUR)\b/.test(t)],
+ ['Corn Flakes',t=>/\b(?:CNF|CORN FLAKES)\b/.test(t)],
+ ['Corn Plant / Fresh Corn',t=>/\b(?:CPL|CP\d{2,3}|CORN PLANT|FRESH CORN)\b/.test(t)],
+ ['Total Mixed Ration (TMR)',t=>/\b(?:TMR|TOTAL MIXED RATION)\b/.test(t)],
+ ['Brewers Grain',t=>/\b(?:CBG|BREWERS?\s+GRAINS?)\b/.test(t)],
+ ['Soybean Meal',t=>/\b(?:SBM|SOY\s*BEAN\s+MEALS?)\b/.test(t)],
+ ['Soybean Hulls',t=>/\b(?:SBH|SOY\s*BEAN\s+HULLS?)\b/.test(t)],
+ ['DDGS',t=>/\bDDGS\b/.test(t)],
+ ['Corn Grain',t=>/\b(?:CORN GRAIN|SHELLED CORN)\b/.test(t)],
+ ['Corn Silage',t=>/\b(?:CS|CORN SILAGE)\b/.test(t)]
+];
+function kindIsType(label){return label==='Samples by type';}
+function reportType(title,id){
+ // This source PDF is marked CANCEL and its feed type and sample description disagree.
+ if(id==='37177023')return 'Needs review';
+ const body=title.replace(/^\d{6}-[A-Z]{2,3}-[^-]*-/,'').replace(/[-_]+/g,' ').replace(/\s+/g,' ');
+ return SAMPLE_TYPE_RULES.find(([,match])=>match(body))?.[0];
+}
 function labSummary(reports){
  const samples=new Map();let missingId=0;
  for(const report of reports){
-  const title=String(report.title||'').toUpperCase(),id=title.match(/\b\d{8}\b/)?.[0];
+  const title=String(report.title||'').toUpperCase();
+  const id=/^\d{8}$/.test(String(report.labId??''))?String(report.labId):title.match(/\b\d{8}\b/)?.[0];
   if(!id){missingId++;continue}
   if(!samples.has(id))samples.set(id,{groups:new Set(),types:new Set()});
-  const sample=samples.get(id),parts=title.replace(/\.PDF.*$/,'').split('-');
+  const sample=samples.get(id),parts=title.split('-');
   if(/^\d{6}$/.test(parts[0])){
    if(parts[2]==='GOV')sample.groups.add('Government');
    else if(['TH','TA'].includes(parts[1]))sample.groups.add('Thai');
    else if(['IDN','ID','MM','MMR','VN','VNM','LA','LAO','KH','KHM','MY','MYS','SG','SGP','CN','CHN','US','USA'].includes(parts[1]))sample.groups.add('Foreign');
-   const tokens=parts.slice(3);
-      const text=tokens.join(' ');
-   sample.types.add(tokens.includes('CS')?'CS':tokens.includes('TMR')?'TMR':tokens.includes('CBG')?'Brewers Grain':/\bSOY\s*BEAN\s+MEALS?\b/.test(text)?'Soy Bean Meals':/\bSOY\s*BEAN\s+HULLS?\b/.test(text)?'Soy Bean Hulls':tokens.includes('DDGS')?'DDGS':/\bCORN\s+GRAIN\b/.test(text)?'Corn Grain':'Other');
   }
+  const type=reportType(title,id);
+  if(type)sample.types.add(type);
  }
- const groups={Thai:0,Government:0,Foreign:0,Unclassified:0},types={CS:0,TMR:0,'Brewers Grain':0,'Soy Bean Meals':0,'Soy Bean Hulls':0,DDGS:0,'Corn Grain':0};
- let unclassifiedTypes=0;
+ const groups={Thai:0,Government:0,Foreign:0,Unclassified:0};
+ const types=Object.fromEntries([...SAMPLE_TYPE_RULES.map(([name])=>name),'Needs review'].map(name=>[name,0]));
  for(const sample of samples.values()){
   sample.group=sample.groups.size===1?[...sample.groups][0]:'Unclassified';
-  sample.type=sample.types.size===1?[...sample.types][0]:'Other';
+  sample.type=sample.types.size===1?[...sample.types][0]:'Needs review';
   groups[sample.group]++;
-  if(sample.type==='Other')unclassifiedTypes++;else types[sample.type]++;
+  types[sample.type]++;
  }
- return {total:samples.size,files:reports.length,missingId,groups,types,samples,unclassifiedTypes};
+ return {total:samples.size,files:reports.length,missingId,groups,types,samples,unclassifiedTypes:types['Needs review']};
 }
 async function loadLabReports(profile){
  const section=document.createElement('section');section.className='card lab-panel';section.id='lab-reports';
@@ -114,10 +142,10 @@ async function loadLabReports(profile){
   sampleSummary.replaceChildren();sampleSummary.hidden=false;const summary=labSummary(reports);
   for(const [label,counts] of [['Samples by customer group',summary.groups],['Samples by type',summary.types]]){
    sampleSummary.append(element('h3',label));const row=element('div');row.className='lab-summary-row';
-   for(const [name,value] of Object.entries(counts)){if(name==='Unclassified'&&!value)continue;const kind=label==='Samples by type'?'type':'group';const card=element('button');card.type='button';card.className='farm-metric sample-category';card.setAttribute('aria-label',name+': '+value+' samples — show original reports');card.setAttribute('aria-pressed',String(selectedCategory?.kind===kind&&selectedCategory?.name===name));card.append(element('span',name),element('strong',String(value)),element('small','samples · View files'));card.onclick=()=>{selectedCategory={kind,name};search.value='';expanded=false;drawSampleSummary();draw();resultCount.scrollIntoView({block:'center',behavior:'smooth'})};row.append(card)}
+   for(const [name,value] of Object.entries(counts)){if(!value&&(kindIsType(label)||name==='Unclassified'))continue;const kind=kindIsType(label)?'type':'group';const card=element('button');card.type='button';card.className='farm-metric sample-category';card.setAttribute('aria-label',name+': '+value+' samples — show original reports');card.setAttribute('aria-pressed',String(selectedCategory?.kind===kind&&selectedCategory?.name===name));card.append(element('span',name),element('strong',String(value)),element('small','samples · View files'));card.onclick=()=>{selectedCategory={kind,name};search.value='';expanded=false;drawSampleSummary();draw();resultCount.scrollIntoView({block:'center',behavior:'smooth'})};row.append(card)}
    sampleSummary.append(row);
   }
-  const note=element('p',summary.total+' unique samples across '+summary.files+' report files. Counted once per Lab ID across your full report library. Thai includes TH and TA, excluding Government; CBG is grouped as Brewers Grain. Unrecognized customer codes are Unclassified. '+summary.unclassifiedTypes+' samples await sample-type classification.'+(summary.missingId?' '+summary.missingId+' files without a Lab ID are not counted.':''));note.className='sample-summary-note';sampleSummary.append(note);
+  const note=element('p',summary.total+' unique samples across '+summary.files+' report files. Counted once per Lab ID across your full report library. Thai includes TH and TA, excluding Government. Unrecognized customer codes are Unclassified. '+summary.unclassifiedTypes+' samples need type or report review.'+(summary.missingId?' '+summary.missingId+' files without a Lab ID are not counted.':''));note.className='sample-summary-note';sampleSummary.append(note);
  }
  function draw(){
   list.replaceChildren();const summary=labSummary(reports);clearCategory.hidden=!selectedCategory;
