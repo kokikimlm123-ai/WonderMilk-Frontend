@@ -33,7 +33,6 @@ function setupPortalLanguage(){
  first('.portal-nav a[href="#lab-reports"]','Laboratory reports',' ');
  first('#farm-nav','Farm records',' ');
  two('#login h1','Better insights.','Closer to your farm.');
- two('.hero-seal strong','Knowledge','for better care.');
  attr('.portal-nav','aria-label','Your data');
  attr('.partner-strip','aria-label','Support and laboratory partner');
  document.querySelectorAll('.login-points span').forEach((node,i)=>{node.textContent=['01','02','03'][i]+'  '+tr(['Sign in with Google','Explore your assigned data','View and download reports'][i])});
