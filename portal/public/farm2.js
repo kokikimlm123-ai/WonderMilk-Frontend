@@ -126,7 +126,8 @@ function labSummary(reports){
   if(type)sample.types.add(type);
  }
  const groups=Object.fromEntries(['Thailand','Government of Thailand','Malaysia','Indonesia',...[...new Set(Object.values(REPORT_COUNTRIES))].filter(name=>!['Thailand','Malaysia','Indonesia'].includes(name)).sort(),'Unclassified'].map(name=>[name,0]));
- const types=Object.fromEntries([...SAMPLE_TYPE_RULES.map(([name])=>name),'Needs review'].map(name=>[name,0]));
+ const preferredTypes=['Corn Silage','Corn Plant / Fresh Corn','Total Mixed Ration (TMR)','Brewers Grain','Straw','Pangola Hay'];
+ const types=Object.fromEntries([...new Set([...preferredTypes,...SAMPLE_TYPE_RULES.map(([name])=>name),'Needs review'])].map(name=>[name,0]));
  for(const sample of samples.values()){
   sample.group=sample.groups.size===1?[...sample.groups][0]:'Unclassified';
   sample.type=sample.types.size===1?[...sample.types][0]:'Needs review';
