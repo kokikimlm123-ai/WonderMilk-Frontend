@@ -18,13 +18,13 @@ export function summarizeDailyMilk(rows,farm){
  }
  const days=[...input.values()].filter(x=>!x.conflict);
  if(!days.length)return {status:'empty'};
- const newest=days.reduce((m,x)=>Math.max(m,x.t),0), first=newest-29*dayMs, all=new Map();
+ const newest=days.reduce((m,x)=>Math.max(m,x.t),0), first=newest-6*dayMs, all=new Map();
  for(const {cow,t,total} of days){
   if(t<first)continue;
   const p=all.get(cow)||{sum:0,n:0};p.sum+=total;p.n++;all.set(cow,p);
  }
  return {status:'ready',start:new Date(first).toISOString().slice(0,10),end:new Date(newest).toISOString().slice(0,10),
-  byCow:Object.fromEntries([...all].map(([k,p])=>[k,{average:Number((p.sum/p.n).toFixed(2)),days:p.n}]))};
+  byCow:Object.fromEntries([...all].map(([k,p])=>[k,{average:Number((p.sum/p.n).toFixed(2))}]))};
 }
 export async function readDailyMilk(farm,source,fetcher){
  if(farm!=='Farm 2'&&farm!=='Farm 4')return null;

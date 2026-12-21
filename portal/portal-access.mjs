@@ -17,7 +17,7 @@ export function canViewFarm(profile){return profile?.role==='management'}
 export function publicProfile(profile){return {role:profile.role,canViewFarms:canViewFarm(profile),labCode:profile.labCode}}
 export function farmCSV(snapshot){
  const fields=['cowId','barn','reproductionStatus','event','herd','birthDate','lastAI','lastDry','calvingDate','lactation','sourceDIM'];
- if(snapshot.milk)fields.push('averageMilkKgPerDay','averageMilkDays','averageMilkStart','averageMilkEnd');
+ if(snapshot.milk)fields.push('last7DaysAverageMilkKgPerDay','last7DaysStart','last7DaysEnd');
  const cell=value=>{let s=String(value??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
- return '\uFEFF'+[fields.map(cell).join(','),...snapshot.records.map(r=>{const row={...r,averageMilkKgPerDay:r.averageMilk,averageMilkStart:snapshot.milk?.start,averageMilkEnd:snapshot.milk?.end};return fields.map(f=>cell(row[f])).join(',')})].join('\r\n');
+ return '\uFEFF'+[fields.map(cell).join(','),...snapshot.records.map(r=>{const row={...r,last7DaysAverageMilkKgPerDay:r.averageMilk,last7DaysStart:snapshot.milk?.start,last7DaysEnd:snapshot.milk?.end};return fields.map(f=>cell(row[f])).join(',')})].join('\r\n');
 }
