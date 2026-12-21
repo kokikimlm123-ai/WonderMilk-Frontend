@@ -97,23 +97,35 @@ function reportType(title,id){
  const body=title.replace(/^\d{6}-[A-Z]{2,3}-[^-]*-/,'').replace(/[-_]+/g,' ').replace(/\s+/g,' ');
  return SAMPLE_TYPE_RULES.find(([,match])=>match(body))?.[0];
 }
+const REPORT_COUNTRIES={
+ TH:'Thailand',TA:'Thailand',THA:'Thailand',
+ ID:'Indonesia',IDN:'Indonesia',KH:'Cambodia',KHM:'Cambodia',
+ MY:'Malaysia',MYS:'Malaysia',MM:'Myanmar',MMR:'Myanmar',
+ VN:'Vietnam',VNM:'Vietnam',LA:'Laos',LAO:'Laos',
+ SG:'Singapore',SGP:'Singapore',CN:'China',CHN:'China',US:'United States',USA:'United States'
+};
+function reportId(report){
+ return /^\d{8}$/.test(String(report.labId??''))?String(report.labId):String(report.title||'').match(/\b\d{8}\b/)?.[0];
+}
 function labSummary(reports){
  const samples=new Map();let missingId=0;
  for(const report of reports){
   const title=String(report.title||'').toUpperCase();
-  const id=/^\d{8}$/.test(String(report.labId??''))?String(report.labId):title.match(/\b\d{8}\b/)?.[0];
+  const id=reportId(report);
   if(!id){missingId++;continue}
   if(!samples.has(id))samples.set(id,{groups:new Set(),types:new Set()});
   const sample=samples.get(id),parts=title.split('-');
   if(/^\d{6}$/.test(parts[0])){
-   if(parts[2]==='GOV')sample.groups.add('Government');
-   else if(['TH','TA'].includes(parts[1]))sample.groups.add('Thai');
-   else if(['IDN','ID','MM','MMR','VN','VNM','LA','LAO','KH','KHM','MY','MYS','SG','SGP','CN','CHN','US','USA'].includes(parts[1]))sample.groups.add('Foreign');
+   const group=parts[2]==='GOV'&&REPORT_COUNTRIES[parts[1]]==='Thailand'?'Thailand · Government':REPORT_COUNTRIES[parts[1]];
+   if(group)sample.groups.add(group);
+  }else if(id==='37177018'){
+   // This legacy filename omits its country; the archived original is coded TH-WM.
+   sample.groups.add('Thailand');
   }
   const type=reportType(title,id);
   if(type)sample.types.add(type);
  }
- const groups={Thai:0,Government:0,Foreign:0,Unclassified:0};
+ const groups=Object.fromEntries(['Thailand','Thailand · Government',...[...new Set(Object.values(REPORT_COUNTRIES))].filter(name=>name!=='Thailand').sort(),'Unclassified'].map(name=>[name,0]));
  const types=Object.fromEntries([...SAMPLE_TYPE_RULES.map(([name])=>name),'Needs review'].map(name=>[name,0]));
  for(const sample of samples.values()){
   sample.group=sample.groups.size===1?[...sample.groups][0]:'Unclassified';
@@ -140,16 +152,16 @@ async function loadLabReports(profile){
  let reports=[],busy=false,timer=null,stopped=false,expanded=false,selectedCategory=null;
  function drawSampleSummary(){
   sampleSummary.replaceChildren();sampleSummary.hidden=false;const summary=labSummary(reports);
-  for(const [label,counts] of [['Samples by customer group',summary.groups],['Samples by type',summary.types]]){
+  for(const [label,counts] of [['Samples by country',summary.groups],['Samples by type',summary.types]]){
    sampleSummary.append(element('h3',label));const row=element('div');row.className='lab-summary-row';
-   for(const [name,value] of Object.entries(counts)){if(!value&&(kindIsType(label)||name==='Unclassified'))continue;const kind=kindIsType(label)?'type':'group';const card=element('button');card.type='button';card.className='farm-metric sample-category';card.setAttribute('aria-label',name+': '+value+' samples — show original reports');card.setAttribute('aria-pressed',String(selectedCategory?.kind===kind&&selectedCategory?.name===name));card.append(element('span',name),element('strong',String(value)),element('small','samples · View files'));card.onclick=()=>{selectedCategory={kind,name};search.value='';expanded=false;drawSampleSummary();draw();resultCount.scrollIntoView({block:'center',behavior:'smooth'})};row.append(card)}
+   for(const [name,value] of Object.entries(counts)){if(!value)continue;const kind=kindIsType(label)?'type':'group';const card=element('button');card.type='button';card.className='farm-metric sample-category';card.setAttribute('aria-label',name+': '+value+' samples — show original reports');card.setAttribute('aria-pressed',String(selectedCategory?.kind===kind&&selectedCategory?.name===name));card.append(element('span',name),element('strong',String(value)),element('small','samples · View files'));card.onclick=()=>{selectedCategory={kind,name};search.value='';expanded=false;drawSampleSummary();draw();resultCount.scrollIntoView({block:'center',behavior:'smooth'})};row.append(card)}
    sampleSummary.append(row);
   }
-  const note=element('p',summary.total+' unique samples across '+summary.files+' report files. Counted once per Lab ID across your full report library. Thai includes TH and TA, excluding Government. Unrecognized customer codes are Unclassified. '+summary.unclassifiedTypes+' samples need type or report review.'+(summary.missingId?' '+summary.missingId+' files without a Lab ID are not counted.':''));note.className='sample-summary-note';sampleSummary.append(note);
+  const note=element('p',summary.total+' unique samples across '+summary.files+' report files. Counted once per Lab ID across your full report library. Thailand government reports are shown separately. '+summary.unclassifiedTypes+' samples need type or report review.'+(summary.missingId?' '+summary.missingId+' files without a Lab ID are not counted.':''));note.className='sample-summary-note';sampleSummary.append(note);
  }
  function draw(){
   list.replaceChildren();const summary=labSummary(reports);clearCategory.hidden=!selectedCategory;
-  const filtered=reports.filter(r=>{const sample=summary.samples.get(String(r.title||'').match(/\b\d{8}\b/)?.[0]);return (!selectedCategory||sample?.[selectedCategory.kind]===selectedCategory.name)&&(r.title+' '+r.labId).toLowerCase().includes(search.value.toLowerCase().trim())});
+  const filtered=reports.filter(r=>{const sample=summary.samples.get(reportId(r));return (!selectedCategory||sample?.[selectedCategory.kind]===selectedCategory.name)&&(r.title+' '+r.labId).toLowerCase().includes(search.value.toLowerCase().trim())});
   resultCount.textContent=search.value.trim()?filtered.length+' of '+reports.length+' reports match your search':reports.length+' reports available';
   if(selectedCategory)resultCount.textContent=selectedCategory.name+' · '+filtered.length+' original report files'+(search.value.trim()?' match your search':'');
   const visible=expanded?filtered:filtered.slice(0,4);
