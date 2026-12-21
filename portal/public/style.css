@@ -60,3 +60,5 @@
 .lab-summary{margin:24px 0}.lab-summary h3{font-size:14px;margin:20px 0 12px}.lab-summary-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.lab-summary-row .farm-metric{padding:18px}.lab-summary-row strong{font-size:28px;margin:8px 0}.sample-summary-note{font-size:12px;line-height:1.6}@media(max-width:480px){.lab-summary-row{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-summary-row .farm-metric{padding:14px}}
 
 .customer-portal .sample-category{text-align:left;cursor:pointer;height:100%}.sample-category:hover,.sample-category[aria-pressed=true]{border-color:#175c48;background:#e4efdf}.sample-category:focus-visible{outline:3px solid #175c48}
+
+.herd-production{margin:22px 0}.herd-production h3{font-size:16px;margin:0 0 10px}.herd-production-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.herd-production p{font-size:13px;margin:10px 0 0}@media(max-width:600px){.herd-production-grid{grid-template-columns:1fr;gap:10px}}

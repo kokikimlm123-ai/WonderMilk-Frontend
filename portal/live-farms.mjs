@@ -1,6 +1,7 @@
 
 import ExcelJS from 'exceljs';
 import {readDailyMilk} from './daily-milk.mjs';
+import {readHerdProduction} from './herd-production.mjs';
 const SHEET='1GvK2GuvYJ0s_336NIiv_7SYUFh-0i4F26zRkZCsaSUc';
 export const farmSources=Object.freeze({
  'Farm 2':{id:SHEET,tab:'Farm 2 Data',kind:'sheets',range:"'Farm 2 Data'!C1:M10000",headerRow:1,start:3},
@@ -79,12 +80,12 @@ export class LiveFarms{
    if(before.version!==after.version||!before.version||after.trashed)throw Error('FARM_SOURCE_CHANGED');
    sourceUpdatedAt=after.modifiedTime;
   }
-  const milk=await readDailyMilk(farm,this.source,this.fetcher);
+  const [milk,herdProduction]=await Promise.all([readDailyMilk(farm,this.source,this.fetcher),readHerdProduction(farm,this.source,this.fetcher)]);
   if(milk?.status==='ready'){
    records=records.map(r=>{const id=String(r.cowId).trim(),value=Object.hasOwn(milk.byCow,id)?milk.byCow[id]:null;return value?{...r,...(value.average===undefined?value:{averageMilk:value.average})}:r});
    delete milk.byCow;
   }
-  return {farm,records,milk,mode:config.kind==='sheets'?'live-sheets':'live-excel',retrievedAt:new Date(this.now()).toISOString(),sourceUpdatedAt,sourceTab:config.tab,sourceUrl:'https://docs.google.com/spreadsheets/d/'+config.id+'/edit',notes:config.kind==='xlsx'?'Excel values reflect the saved workbook. Formulas are not recalculated by the portal.':'Values are read from Google Sheets. Dates and DIM use source values.'};
+  return {farm,records,milk,herdProduction,mode:config.kind==='sheets'?'live-sheets':'live-excel',retrievedAt:new Date(this.now()).toISOString(),sourceUpdatedAt,sourceTab:config.tab,sourceUrl:'https://docs.google.com/spreadsheets/d/'+config.id+'/edit',notes:config.kind==='xlsx'?'Excel values reflect the saved workbook. Formulas are not recalculated by the portal.':'Values are read from Google Sheets. Dates and DIM use source values.'};
  }
 }
 
