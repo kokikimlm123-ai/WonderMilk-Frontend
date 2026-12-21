@@ -108,7 +108,7 @@ async function loadFarms(profile){
   }
   if(response.status===401){requireSignIn();return;}if(!response.ok)throw Error();
   const profile=await response.json();
-  const roles={management:[tr('Management'),tr('Management dashboard'),tr('View and download all connected farm and laboratory data.')],client_a:[tr('Client A'),tr('Your farm & lab data'),tr('Your assigned farms and laboratory reports.')],client_b:[tr('Client B'),tr('Your lab reports'),tr('Laboratory reports assigned to your customer code.')]};
+  const roles={management:[tr('Management'),tr('Management dashboard'),tr('View and download all connected farm and laboratory data.')],client_a:[tr('Client A'),tr('Your lab reports'),tr('Laboratory reports assigned to your customer code.')],client_b:[tr('Client B'),tr('Your lab reports'),tr('Laboratory reports assigned to your customer code.')]};
   const role=roles[profile.role];if(!role)throw Error();
   document.querySelector('#login').hidden=true;document.querySelector('#dashboard').hidden=false;
   document.querySelector('#account-type').textContent=role[0];document.querySelector('#dashboard-title').textContent=role[1];document.querySelector('#dashboard-description').textContent=role[2];

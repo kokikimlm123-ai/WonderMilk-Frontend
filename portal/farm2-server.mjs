@@ -13,7 +13,7 @@ import {validateUsers,canViewFarm,publicProfile,farmCSV} from './portal-access.m
 
 export function createFarm2Server(snapshot,{clientId,clientSecret,origin='http://localhost:4174',labCatalog=null,customerCodes={},liveDrive=null,users,farmSnapshots=[],liveFarms=null,gatewaySecret=null}={}){
  if(!snapshot||typeof snapshot.farm!=='string'||!Array.isArray(snapshot.records))throw Error('INVALID_SOURCE');
- // Legacy factory callers retain existing test permissions; production loads users.json explicitly.
+ // Production loads users.json explicitly; farm records require management for every account.
  const profiles=validateUsers(users??{'mahasein6@gmail.com':{role:'client_a',farms:['Farm 2'],labCode:customerCodes['mahasein6@gmail.com']||'RKS'}});
  const farms=new Map([snapshot,...farmSnapshots].map(s=>{if(!s||typeof s.farm!=='string'||!Array.isArray(s.records))throw Error('INVALID_SOURCE');return [s.farm,s]}));
  const store=new PortalStore(':memory:'),subjects=new Map();
@@ -38,7 +38,8 @@ export function createFarm2Server(snapshot,{clientId,clientSecret,origin='http:/
    if(req.method!=='GET')return send(405,{error:'METHOD_NOT_ALLOWED'});
    if(url.pathname==='/api/config')return send(200,{googleEnabled:Boolean(auth)});
    const pdfMatch=url.pathname.match(/^\/api\/lab-reports\/([A-Za-z0-9_-]+)\/pdf$/);
-   const privateRoutes=['/api/me','/api/farms','/api/farm-data','/api/farm-data.csv','/api/lab-reports'];
+   const farmRoutes=['/api/farms','/api/farm-data','/api/farm-data.csv'];
+   const privateRoutes=['/api/me',...farmRoutes,'/api/lab-reports'];
    if(privateRoutes.includes(url.pathname)||pdfMatch){
     const tokens=(req.headers.cookie||'').split(';').map(x=>x.trim()).filter(x=>x.startsWith('__Host-wm_session='));
     const sessionToken=tokens.length===1?tokens[0].slice('__Host-wm_session='.length):'';
@@ -46,10 +47,10 @@ export function createFarm2Server(snapshot,{clientId,clientSecret,origin='http:/
     if(!session)return send(401,{error:'SIGN_IN_REQUIRED'});
     const email=subjects.get(session.userId),profile=email?profiles[email]:null;
     if(!profile)return send(403,{error:'ACCOUNT_NOT_APPROVED'});
+    if(farmRoutes.includes(url.pathname)&&!canViewFarm(profile))return send(403,{error:'FARM_ACCESS_DENIED'});
     if(url.pathname==='/api/me')return send(200,{...publicProfile(profile),centralReports:Boolean(liveDrive?.connectSource)});
     if(url.pathname==='/api/farms'){
-     if(profile.role==='client_b')return send(403,{error:'FARM_ACCESS_DENIED'});
-     return send(200,{farms:[...farms.keys()].filter(f=>canViewFarm(profile,f)),scope:profile.role==='management'?'all-connected':'assigned'});
+     return send(200,{farms:[...farms.keys()],scope:'all-connected'});
     }
     if(url.pathname==='/api/lab-reports'||pdfMatch){
      const code=profile.labCode;
@@ -73,9 +74,8 @@ export function createFarm2Server(snapshot,{clientId,clientSecret,origin='http:/
      const reports=code==='*'?[...new Set(labCatalog.reports.map(r=>r.code))].flatMap(c=>reportsForCode(labCatalog,c)):reportsForCode(labCatalog,code);
      return send(200,{code,retrievedAt:labCatalog.retrievedAt,reports});
     }
-    if(profile.role==='client_b')return send(403,{error:'FARM_ACCESS_DENIED'});
-    const farm=url.searchParams.get('farm')||[...farms.keys()].find(f=>canViewFarm(profile,f));
-    if(!farm||!canViewFarm(profile,farm)||!farms.has(farm))return send(404,{error:'NOT_FOUND'});
+    const farm=url.searchParams.get('farm')||farms.keys().next().value;
+    if(!farm||!farms.has(farm))return send(404,{error:'NOT_FOUND'});
     const data=liveFarms?await liveFarms.get(farm):farms.get(farm);
     if(!store.session(sessionToken))return send(401,{error:'SIGN_IN_REQUIRED'});
     store.audit(session.userId,url.pathname.endsWith('.csv')?'farm.download':'farm.view',farm);

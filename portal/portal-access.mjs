@@ -13,8 +13,8 @@ export function validateUsers(input){
  }
  return result;
 }
-export function canViewFarm(profile,farm){return profile?.role==='management'||(profile?.role==='client_a'&&profile.farms.includes(farm))}
-export function publicProfile(profile){return {role:profile.role,canViewFarms:profile.role!=='client_b',labCode:profile.labCode}}
+export function canViewFarm(profile){return profile?.role==='management'}
+export function publicProfile(profile){return {role:profile.role,canViewFarms:canViewFarm(profile),labCode:profile.labCode}}
 export function farmCSV(snapshot){
  const fields=['cowId','barn','reproductionStatus','event','herd','birthDate','lastAI','lastDry','calvingDate','lactation','sourceDIM'];
  const cell=value=>{let s=String(value??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
