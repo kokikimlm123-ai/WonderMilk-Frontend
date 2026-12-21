@@ -18,7 +18,13 @@ export async function startCloud(env=process.env){
  if(!origin||new URL(origin).origin!==origin||!origin.startsWith('https://'))throw Error('WM_PUBLIC_ORIGIN must be an HTTPS origin');
  if(!/^[a-f0-9]{64}$/i.test(env.WM_GATEWAY_SECRET||''))throw Error('WM_GATEWAY_SECRET is required');
  if(!clientId||!clientSecret)throw Error('Google login credentials are required');
- const users=JSON.parse(env.WM_USERS_JSON||'{}'),profiles=validateUsers(users);
+ const users=JSON.parse(env.WM_USERS_JSON||'{}');
+ validateUsers(users);
+ // Additional management grants are additive; keep all other accounts and their scopes.
+ const managementAdditions=JSON.parse(env.WM_ADDITIONAL_MANAGEMENT_EMAILS_JSON||'[]');
+ if(!Array.isArray(managementAdditions)||managementAdditions.some(e=>typeof e!=='string'||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)||e!==e.trim().toLowerCase()))throw Error('Invalid additional management account list');
+ for(const email of managementAdditions)users[email]={role:'management'};
+ const profiles=validateUsers(users);
  if(!Object.values(profiles).some(p=>p.role==='management'))throw Error('A management account is required');
  const dir=env.DATA_DIR||'/data';await mkdir(dir,{recursive:true});
  const vault=encryptedVault(join(dir,'report-source.enc'),env.WM_VAULT_KEY);
