@@ -10,6 +10,7 @@ import {LiveFarms} from './live-farms.mjs';
 import {PortalReportSource,windowsVault} from './report-source.mjs';
 import {reportsForCode} from './lab-reports.mjs';
 import {validateUsers,canViewFarm,publicProfile,farmCSV} from './portal-access.mjs';
+import {farmWorkbook} from './farm-export.mjs';
 
 export function createFarm2Server(snapshot,{clientId,clientSecret,origin='http://localhost:4174',labCatalog=null,customerCodes={},liveDrive=null,users,farmSnapshots=[],liveFarms=null,gatewaySecret=null}={}){
  if(!snapshot||typeof snapshot.farm!=='string'||!Array.isArray(snapshot.records))throw Error('INVALID_SOURCE');
@@ -80,7 +81,15 @@ export function createFarm2Server(snapshot,{clientId,clientSecret,origin='http:/
     if(!store.session(sessionToken))return send(401,{error:'SIGN_IN_REQUIRED'});
     store.audit(session.userId,url.pathname.endsWith('.csv')?'farm.download':'farm.view',farm);
     if(url.pathname.endsWith('.csv')){
-     res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="farm-records.csv"'});
+     const fileName=String(farm).replace(/[^a-z0-9]+/gi,'-').toLowerCase();
+     if(url.searchParams.get('format')==='xlsx'){
+      const history=liveFarms?await liveFarms.exportHistory(farm):null;
+      const file=await farmWorkbook(data,history);
+      if(!store.session(sessionToken))return send(401,{error:'SIGN_IN_REQUIRED'});
+      res.writeHead(200,{'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','Content-Disposition':'attachment; filename="'+fileName+'-complete-records.xlsx"','Content-Length':file.length});
+      return res.end(file);
+     }
+     res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="'+fileName+'-cow-records.csv"'});
      return res.end(farmCSV(data));
     }
     return send(200,data);
