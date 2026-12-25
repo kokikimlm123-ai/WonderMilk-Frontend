@@ -28,6 +28,25 @@ export function parseFarmRows(rows,config){
  }
  return records;
 }
+// Reproduction Status column colors are maintained by farm staff. Use effective
+// cell formatting (including conditional colors) and never infer a color from dates.
+const reproductionPalette=Object.freeze({'c9daf8':'vwp','d9d2e9':'bred','f4cccc':'bred-not-pregnant','d9ead3':'pregnant','fff2cc':'dry'});
+function colorCategory(format){
+ const rgb=format?.backgroundColorStyle?.rgbColor??format?.backgroundColor;
+ if(!rgb)return 'unclassified';
+ const hex=['red','green','blue'].map(k=>Math.round(255*(rgb[k]??0)).toString(16).padStart(2,'0')).join('');
+ return reproductionPalette[hex]??'unclassified';
+}
+export function applyReproductionColors(records,grid){
+ const rows=grid?.sheets?.[0]?.data?.[0];
+ if(!rows||!Array.isArray(rows.rowData))throw Error('FARM_COLOR_SOURCE_UNAVAILABLE');
+ const start=Number(rows.startRow??0)+1;
+ return records.map(record=>{
+  const cells=rows.rowData[record.sourceRow-start]?.values??[];
+  if(normalize(cells[0]?.formattedValue)!==normalize(record.cowId)||normalize(cells[2]?.formattedValue)!==normalize(record.reproductionStatus))throw Error('FARM_SOURCE_CHANGED');
+  return {...record,reproductionCategory:colorCategory(cells[2]?.effectiveFormat)};
+ });
+}
 function cellValue(cell){
  const value=cell.value;
  if(value==null)return '';
@@ -75,7 +94,7 @@ export class LiveFarms{
   return {cow,herd};
  }
  async read(farm,config){
-  let records,sourceUpdatedAt;
+  let records,sourceUpdatedAt,reproductionColors;
   if(config.kind==='sheets'){
    const url='https://sheets.googleapis.com/v4/spreadsheets/'+config.id+'/values/'+encodeURIComponent(config.range)+'?valueRenderOption=FORMATTED_VALUE&majorDimension=ROWS';
    const response=await this.fetcher(url,{headers:{Authorization:'Bearer '+this.source.drive.token(this.source.key)},signal:AbortSignal.timeout(20000),redirect:'error'});
@@ -86,6 +105,19 @@ export class LiveFarms{
     throw Error('FARM_SOURCE_UNAVAILABLE');
    }
    const data=await response.json();records=parseFarmRows(data.values||[],config);
+   reproductionColors='unavailable';
+   if(!records.length)reproductionColors='ready';
+   else try{
+    const lastRow=Math.max(...records.map(r=>r.sourceRow));
+    const cowColumn=farm==='Farm 4'?'D':'C',statusColumn=farm==='Farm 4'?'F':'E';
+    const range="'"+config.tab+"'!"+cowColumn+config.start+":"+statusColumn+lastRow;
+    const fields='sheets(data(startRow,rowData(values(formattedValue,effectiveFormat(backgroundColor,backgroundColorStyle)))))';
+    const colorsUrl='https://sheets.googleapis.com/v4/spreadsheets/'+config.id+'?ranges='+encodeURIComponent(range)+'&includeGridData=true&fields='+encodeURIComponent(fields);
+    const colorsResponse=await this.fetcher(colorsUrl,{headers:{Authorization:'Bearer '+this.source.drive.token(this.source.key)},signal:AbortSignal.timeout(20000),redirect:'error'});
+    if(!colorsResponse.ok)throw Error('FARM_COLOR_SOURCE_UNAVAILABLE');
+    records=applyReproductionColors(records,await colorsResponse.json());
+    reproductionColors='ready';
+   }catch{/* keep original reproduction status text; report missing color data without guessing */}
   }else{
    const path='files/'+config.id+'?fields=id,mimeType,modifiedTime,version,size,trashed&supportsAllDrives=true';
    const before=await this.source.drive.json(path,this.source.key);
@@ -102,7 +134,7 @@ export class LiveFarms{
    records=records.map(r=>{const id=String(r.cowId).trim(),value=Object.hasOwn(milk.byCow,id)?milk.byCow[id]:null;return value?{...r,...(value.average===undefined?value:{averageMilk:value.average})}:r});
    delete milk.byCow;
   }
-  return {farm,records,milk,herdProduction,mode:config.kind==='sheets'?'live-sheets':'live-excel',retrievedAt:new Date(this.now()).toISOString(),sourceUpdatedAt,sourceTab:config.tab,sourceUrl:'https://docs.google.com/spreadsheets/d/'+config.id+'/edit',notes:config.kind==='xlsx'?'Excel values reflect the saved workbook. Formulas are not recalculated by the portal.':'Values are read from Google Sheets. Dates and DIM use source values.'};
+  return {farm,records,milk,herdProduction,reproductionColors,mode:config.kind==='sheets'?'live-sheets':'live-excel',retrievedAt:new Date(this.now()).toISOString(),sourceUpdatedAt,sourceTab:config.tab,sourceUrl:'https://docs.google.com/spreadsheets/d/'+config.id+'/edit',notes:config.kind==='xlsx'?'Excel values reflect the saved workbook. Formulas are not recalculated by the portal.':'Values are read from Google Sheets. Dates and DIM use source values.'};
  }
 }
 
