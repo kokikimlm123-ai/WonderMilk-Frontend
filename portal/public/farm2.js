@@ -7,6 +7,7 @@ for(const [locale,labels] of Object.entries({"my":["နို့ခြောက�
 for(const [locale,labels] of Object.entries({"my":["နို့ပေးနွား စုစုပေါင်း","လက်ရှိ နို့ပေးနွားအဖြစ် မှတ်ထားသော နွားများ။"],"th":["โครีดนมทั้งหมด","โคที่มีสถานะกำลังให้นม"],"id":["Total sapi laktasi","Sapi yang berstatus sedang laktasi."],"ms":["Jumlah lembu laktasi","Lembu yang kini berstatus sedang menghasilkan susu."],"zh-Hans":["泌乳牛总数","当前标记为泌乳的奶牛。"]}))["Total milking cows","Cows currently marked as milking."].forEach((key,i)=>{portalDictionary[locale][key]=labels[i]});
 for(const [locale,labels] of Object.entries({"my":["ခြံထွက်နို့","နောက်ဆုံး ၃ ရက် ပျမ်းမျှ ခြံထွက်နို့ (kg/ရက်)","နို့ပေးနွား တစ်ကောင်ပျမ်းမျှ (kg/ရက်)","{start} မှ {end} · တစ်ရက်စာ ပြည့်စုံသည့်ရက် {days} ရက်","လက်ရှိ နို့ပေးနွား {n} ကောင်ဖြင့် တွက်ထားသည်။","{date} ရက်စာ မပြည့်စုံ၍ မထည့်တွက်ပါ။","တစ်ရက်စာ ပြည့်စုံသည့် ခြံထွက်နို့မှတ်တမ်း မရှိသေးပါ။","ခြံထွက်နို့မှတ်တမ်း ဖွင့်မရသေးပါ။"],"th":["ปริมาณน้ำนมทั้งฟาร์ม","ผลผลิตเฉลี่ย 3 วันล่าสุด (กก./วัน)","ผลผลิตเฉลี่ยต่อโครีดนม (กก./วัน)","{start} ถึง {end} · ข้อมูลครบ {days} วัน","คำนวณจากโครีดนมปัจจุบัน {n} ตัว","ไม่รวมข้อมูลที่ยังไม่ครบของวันที่ {date}","ยังไม่มีข้อมูลผลผลิตรายวันที่ครบถ้วน","ไม่สามารถโหลดข้อมูลผลผลิตน้ำนมได้"],"id":["Produksi susu peternakan","Rata-rata produksi 3 hari terakhir (kg/hari)","Rata-rata produksi per sapi laktasi (kg/hari)","{start} hingga {end} · {days} hari lengkap","Menggunakan jumlah sapi laktasi saat ini: {n} ekor.","Catatan belum lengkap pada {date} tidak dihitung.","Belum ada catatan produksi harian lengkap.","Data produksi susu tidak dapat dimuat."],"ms":["Pengeluaran susu ladang","Purata pengeluaran 3 hari terakhir (kg/hari)","Purata pengeluaran seekor lembu laktasi (kg/hari)","{start} hingga {end} · {days} hari lengkap","Menggunakan bilangan lembu laktasi semasa: {n} ekor.","Rekod tidak lengkap pada {date} tidak dikira.","Belum ada rekod pengeluaran harian lengkap.","Data pengeluaran susu tidak dapat dimuatkan."],"zh-Hans":["全场产奶量","最近 3 天平均产奶量（公斤/天）","每头泌乳牛平均产奶量（公斤/天）","{start} 至 {end} · {days} 个完整记录日","按当前泌乳牛数量计算：{n} 头。","不计入 {date} 的不完整记录。","暂无完整的全场日产奶记录。","无法加载全场产奶记录。"]}))["Herd milk production","Last 3 days avg. production (kg/day)","Average production per milking cow (kg/day)","{start} to {end} · {days} complete days","Uses the current milking herd: {n} cows.","Later incomplete records excluded: {date}.","No complete daily herd production yet.","Herd milk production could not be loaded."].forEach((key,i)=>{portalDictionary[locale][key]=labels[i]});
 for(const [locale,label] of Object.entries({"th":"ดาวน์โหลด Excel ฉบับสมบูรณ์","id":"Unduh Excel lengkap","ms":"Muat turun Excel lengkap","my":"Excel အပြည့်အစုံ ဒေါင်းလုဒ်","zh-Hans":"下载完整 Excel"}))portalDictionary[locale]['Download complete Excel']=label;
+for(const [locale,labels] of Object.entries({"my":["ကိုယ်ဝန်ရှိ နွားနှင့် နွားမပျို","နွား {cows} ကောင် + နွားမပျို {heifers} ကောင်","သားစပ်ထားသော နွားနှင့် နွားမပျို","မူရင်း Bred status: နွား {cows} ကောင် + နွားမပျို {heifers} ကောင် (Pregnant မပါ)"],"th":["โคและโคสาวตั้งท้อง","แม่โค {cows} ตัว + โคสาว {heifers} ตัว","โคและโคสาวที่ผสมพันธุ์แล้ว","สถานะผสมพันธุ์ตามข้อมูลต้นทาง: แม่โค {cows} ตัว + โคสาว {heifers} ตัว (ไม่รวมที่ตั้งท้อง)"],"id":["Sapi dan dara bunting","{cows} sapi + {heifers} dara","Sapi dan dara yang telah dikawinkan","Status kawin pada sumber: {cows} sapi + {heifers} dara (tidak termasuk yang bunting)"],"ms":["Lembu dan dara bunting","{cows} lembu + {heifers} dara","Lembu dan dara yang telah dikahwinkan","Status pembiakan sumber: {cows} lembu + {heifers} dara (tidak termasuk yang bunting)"],"zh-Hans":["妊娠母牛及后备母牛","经产母牛 {cows} 头 + 后备母牛 {heifers} 头","已配种母牛及后备母牛","源数据配种状态：经产母牛 {cows} 头 + 后备母牛 {heifers} 头（不含已妊娠）"]}))["Pregnant cows + heifers","{cows} cows + {heifers} heifers","Bred cows + heifers","Source Bred status: {cows} cows + {heifers} heifers (excludes pregnant)"].forEach((key,i)=>{portalDictionary[locale][key]=labels[i]});
 const portalLanguages=[['en','English'],['th','ไทย'],['id','Bahasa Indonesia'],['ms','Bahasa Melayu'],['my','မြန်မာ'],['zh-Hans','简体中文']];
 let portalLanguage='en';
 const requestedLanguage=new URLSearchParams(location.search).get('lang');
@@ -64,6 +65,7 @@ function farmSummary(records,farm,asOf){
   if(/(?:^|\s-\s)milking cow$/i.test(g))return 'milking';
   if(/(?:^|\s-\s)dry cow$/i.test(g))return 'dry';
   if(/colostrum\s*\/\s*sick cow/i.test(g))return 'fresh-pen';
+  if(/(?:^|\s-\s)(?:heifers?|hifers?)$/i.test(g))return 'heifer';
   return '';
  };
  const byCow=new Map();
@@ -78,6 +80,9 @@ function farmSummary(records,farm,asOf){
  const milking=cows.filter(g=>g[0].s==='milking'), dry=cows.filter(g=>g[0].s==='dry').length;
  const pregnant=cows.filter(g=>g.every(x=>pregnantStatus(x.r))).length;
  const bred=cows.filter(g=>g.every(x=>bredStatus(x.r))).length;
+ const heifers=[...byCow.values()].filter(g=>g.every(x=>x.s==='heifer'));
+ const pregnantHeifers=heifers.filter(g=>g.every(x=>pregnantStatus(x.r))).length;
+ const bredHeifers=heifers.filter(g=>g.every(x=>bredStatus(x.r))).length;
  const getDIM=r=>String(r.sourceDIM??'').trim();
  const dims=milking.flatMap(g=>{const values=[...new Set(g.map(x=>getDIM(x.r)).filter(v=>/^\d+(?:\.\d+)?$/.test(v)).map(Number).filter(Number.isFinite))];return values.length===1?values:[]});
  const validDate=(y,m,d)=>{const stamp=Date.UTC(y,m-1,d),test=new Date(stamp);return test.getUTCFullYear()===y&&test.getUTCMonth()+1===m&&test.getUTCDate()===d?stamp:null};
@@ -93,11 +98,12 @@ function farmSummary(records,farm,asOf){
  const today=Date.UTC(+parts.year,+parts.month-1,+parts.day);
  let vwp=0,validCalving=0;
  for(const g of byCow.values()){
+  if(g.every(x=>x.s==='heifer'))continue;
   const dates=[...new Set(g.map(x=>parseCalving(x.r.calvingDate)).filter(d=>d!==null&&d<=today))];
   if(!dates.length)continue;
   validCalving++;const days=(today-Math.max(...dates))/86400000;if(days<45)vwp++;
  }
- return {total:cows.length,pregnant,bred,dry,milking:milking.length,validDIM:dims.length,vwp,validCalving,percent:cows.length?(pregnant/cows.length*100).toFixed(1)+'%':'—',average:dims.length?(dims.reduce((a,b)=>a+b,0)/dims.length).toFixed(1):'—'};
+ return {total:cows.length,pregnant,bred,heifers:heifers.length,pregnantHeifers,bredHeifers,totalPregnant:pregnant+pregnantHeifers,totalBred:bred+bredHeifers,dry,milking:milking.length,validDIM:dims.length,vwp,validCalving,percent:cows.length?(pregnant/cows.length*100).toFixed(1)+'%':'—',average:dims.length?(dims.reduce((a,b)=>a+b,0)/dims.length).toFixed(1):'—'};
 }
 async function loadFarms(profile){
  const section=element('section');section.className='card farm-panel';section.id='farm-data';
@@ -147,7 +153,7 @@ async function loadFarms(profile){
   }
   function drawSummary(data){
    const stats=farmSummary(records,data.farm,data.retrievedAt);summary.replaceChildren();summary.hidden=false;drawHerdProduction(data.herdProduction,stats.milking);
-   const cards=[[tr('Total milking cows'),stats.total?String(stats.milking):'—',tr('Cows currently marked as milking.')],[tr('Pregnant cows'),stats.total?String(stats.pregnant):'—',stats.percent+' · '+tr("{n} of {total} milking + dry cows; excludes heifers",{n:stats.pregnant,total:stats.total})],[tr('Dry cows'),stats.total?String(stats.dry):'—',tr('Cows currently marked dry; excludes heifers.')],[tr('VWP cows'),stats.validCalving?String(stats.vwp):'—',tr('Cows 0–44 days since calving; excludes heifers.')],[tr('Average days in milk'),tr("{n} days",{n:stats.average}),tr("Based on {n} of {total} milking cows with valid DIM",{n:stats.validDIM,total:stats.milking})],[tr('Total bred cows'),String(stats.bred),tr('Current Bred status; excludes pregnant cows and heifers')]];
+   const cards=[[tr('Total milking cows'),stats.total?String(stats.milking):'—',tr('Cows currently marked as milking.')],[tr('Pregnant cows + heifers'),stats.total+stats.heifers?String(stats.totalPregnant):'—',tr('{cows} cows + {heifers} heifers',{cows:stats.pregnant,heifers:stats.pregnantHeifers})+' · '+stats.percent+' · '+tr("{n} of {total} milking + dry cows; excludes heifers",{n:stats.pregnant,total:stats.total})],[tr('Dry cows'),stats.total?String(stats.dry):'—',tr('Cows currently marked dry; excludes heifers.')],[tr('VWP cows'),stats.validCalving?String(stats.vwp):'—',tr('Cows 0–44 days since calving; excludes heifers.')],[tr('Average days in milk'),tr("{n} days",{n:stats.average}),tr("Based on {n} of {total} milking cows with valid DIM",{n:stats.validDIM,total:stats.milking})],[tr('Bred cows + heifers'),String(stats.totalBred),tr('Source Bred status: {cows} cows + {heifers} heifers (excludes pregnant)',{cows:stats.bred,heifers:stats.bredHeifers})]];
    for(const [label,value,detail] of cards){const card=element('div');card.className='farm-metric';card.append(element('span',label),element('strong',value),element('small',detail));summary.append(card)}
   }
   const formatMilk=v=>new Intl.NumberFormat(portalLanguage,{maximumFractionDigits:2}).format(v);
